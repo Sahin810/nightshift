@@ -492,10 +492,10 @@ $('lbForm').addEventListener('submit',async e=>{
   try{localStorage.setItem('ns-name',name)}catch(err){}
   try{
     const r=$('finalRank').textContent.split('· ')[1]||'';
-    G.myId=await window.LB.submit({name,score:G.score,rank:r,acc:Math.round(G.correct/EPOCHS*100)});
+    G.myId=await Promise.race([window.LB.submit({name,score:G.score,rank:r,acc:Math.round(G.correct/EPOCHS*100)}),new Promise((_,no)=>setTimeout(()=>no({code:'timeout (no answer from the database in 10 s)'}),10000))]);
     $('lbMsg').textContent='Sent! Your row is highlighted if you made the top 10.';
     lbRender();
-  }catch(err){$('lbBtn').disabled=false;$('lbName').disabled=false;$('lbMsg').textContent='Could not send. Check your connection and try again.'}
+  }catch(err){$('lbBtn').disabled=false;$('lbName').disabled=false;$('lbMsg').textContent='Could not send. Error: '+((err&&(err.code||err.message))||'unknown')}
 });
 const hyp=$('hyp');
 const LV={W:0,REM:1,N1:2,N2:3,N3:4};

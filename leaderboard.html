@@ -72,8 +72,9 @@ try{
   if(!firebaseConfig||!firebaseConfig.projectId)throw new Error('no config');
   const B='https://www.gstatic.com/firebasejs/10.12.2';
   const app=await import(B+'/firebase-app.js'),fs=await import(B+'/firebase-firestore.js');
-  const col=fs.collection(fs.getFirestore(app.initializeApp(firebaseConfig)),'scores');
-  fs.onSnapshot(fs.query(col,fs.orderBy('score','desc')),s=>{$('status').textContent='Live';render(s.docs.map(d=>({id:d.id,...d.data()})))},()=>{$('status').textContent='Offline: check Firestore rules'});
+  const col=fs.collection(fs.getFirestore(app.initializeApp(firebaseConfig),firebaseConfig.databaseId||'(default)'),'scores');
+  const slow=setTimeout(()=>{$('status').textContent='Still connecting: check the database name in config.js'},10000);
+  fs.onSnapshot(fs.query(col,fs.orderBy('score','desc')),{includeMetadataChanges:true},s=>{const live=!(s.metadata&&s.metadata.fromCache);if(live)clearTimeout(slow);$('status').textContent=live?'Live':'Waiting for the database…';render(s.docs.map(d=>({id:d.id,...d.data()})))},e=>{clearTimeout(slow);$('status').textContent='Offline: '+(e&&e.code||'check Firestore rules')});
 }catch(e){$('status').textContent='Leaderboard not connected yet (config.js)'}
 </script>
 </body>
