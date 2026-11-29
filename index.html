@@ -520,7 +520,7 @@ $('againBtn').onclick=()=>{if(G&&G.unsub)G.unsub();$('lbCard').hidden=true;$('lb
 </script>
 <script type="module">
 try{
-  const {firebaseConfig}=await import('./config.js');
+  const {firebaseConfig}=await import('./config.js?v='+Date.now());
   if(firebaseConfig&&firebaseConfig.projectId){
     const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V;
     const app=await import(B+'/firebase-app.js'),fs=await import(B+'/firebase-firestore.js');

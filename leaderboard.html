@@ -72,7 +72,7 @@ function render(rows){
 }
 render([]);
 try{
-  const {firebaseConfig}=await import('./config.js');
+  const {firebaseConfig}=await import('./config.js?v='+Date.now());
   if(!firebaseConfig||!firebaseConfig.projectId)throw new Error('no config');
   const B='https://www.gstatic.com/firebasejs/10.12.2';
   const app=await import(B+'/firebase-app.js'),fs=await import(B+'/firebase-firestore.js');
