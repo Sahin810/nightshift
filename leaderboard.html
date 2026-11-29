@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game-show board for the classroom projector.
+   IDEA: the sleep lab's wall display at dawn.
+   PICTURE: the live ranking itself, huge, with the join QR beside it.
+   COLOUR and TYPE: same night indigo and coral as the game; Fraunces + Inter.
+   LAYOUT: QR column left, ranking right; stacks on narrow screens. */
+:root{color-scheme:dark;--bg:#0e1430;--panel:#18214a;--ink:#eef0fa;--mute:#a7aed3;--line:#2d3970;--REM:#ff8c6e;--N1:#b8cbff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#24306e 0,transparent 60%),var(--bg);color:var(--ink);font:18px/1.5 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+.wrap{max-width:1400px;margin:0 auto;padding:clamp(20px,3vw,48px);display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+h1{font:700 clamp(36px,4.4vw,60px)/1.05 Fraunces,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.join{background:var(--panel);border-radius:24px;padding:24px;text-align:center;position:sticky;top:24px}
+.qr{background:#fff;border-radius:16px;padding:14px;aspect-ratio:1;display:grid;place-items:center}
+.qr img,.qr svg{width:100%;height:auto;image-rendering:pixelated}
+.join p{margin:14px 0 0;color:var(--mute);font-size:16px;overflow-wrap:anywhere}
+.join b{color:var(--ink);font-size:22px;display:block}
+.meta{display:flex;gap:20px;flex-wrap:wrap;color:var(--mute);margin-bottom:18px}
+.meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:2.4em minmax(0,1fr) auto 6em;gap:16px;align-items:center;padding:14px 20px;border-radius:16px;margin-bottom:8px;background:rgba(255,255,255,.04);font-size:clamp(18px,1.8vw,26px);font-variant-numeric:tabular-nums}
+li .n{font:700 1.1em Fraunces,serif;color:var(--mute)}
+li .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li .rk{color:var(--mute);font-size:.7em;white-space:nowrap}
+li .sc{font:700 1.2em Fraunces,serif;text-align:right}
+li:nth-child(1){background:linear-gradient(90deg,#ff8c6e33,#ff8c6e0d);outline:2px solid var(--REM)}
+li:nth-child(1) .n,li:nth-child(1) .sc{color:var(--REM)}
+li:nth-child(2) .n,li:nth-child(3) .n{color:var(--N1)}
+li.new{animation:pop 1.6s ease}
+@keyframes pop{0%{transform:scale(1.04);background:#ff8c6e55}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){li.new{animation:none}}
+.empty{padding:40px;text-align:center;color:var(--mute);background:var(--panel);border-radius:16px}
+@media(max-width:800px){.wrap{grid-template-columns:minmax(0,1fr)}.join{position:static;max-width:360px;margin:0 auto}li{grid-template-columns:2em minmax(0,1fr) auto;padding:12px 14px}li .rk{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <aside class="join">
+    <b>Scan to play</b>
+    <div class="qr" id="qr"></div>
+    <p id="url"></p>
+  </aside>
+  <main>
+    <h1>Night Shift · Class leaderboard</h1>
+    <div class="meta"><span><b id="count">0</b> players</span><span>Top score <b id="top">–</b></span><span id="status">Connecting…</span></div>
+    <ol id="list"></ol>
+  </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gameUrl=new URL('./',location.href).href;
+$('url').textContent=gameUrl.replace(/^https?:\/\//,'');
+try{const q=qrcode(0,'M');q.addData(gameUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:0})}catch(e){$('qr').textContent='QR unavailable'}
+let seen=null;
+function render(rows){
+  $('count').textContent=rows.length;$('top').textContent=rows.length?rows[0].score:'–';
+  const top=rows.slice(0,15);
+  $('list').innerHTML=top.length?top.map((r,i)=>`<li class="${seen&&!seen.has(r.id)?'new':''}"><span class="n">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="rk">${esc(r.rank||'')}</span><span class="sc">${esc(r.score)}</span></li>`).join(''):'<div class="empty">No scores yet. Scan the code and play!</div>';
+  seen=new Set(rows.map(r=>r.id));
+}
+render([]);
+try{
+  const {firebaseConfig}=await import('./config.js');
+  if(!firebaseConfig||!firebaseConfig.projectId)throw new Error('no config');
+  const B='https://www.gstatic.com/firebasejs/10.12.2';
+  const app=await import(B+'/firebase-app.js'),fs=await import(B+'/firebase-firestore.js');
+  const col=fs.collection(fs.getFirestore(app.initializeApp(firebaseConfig)),'scores');
+  fs.onSnapshot(fs.query(col,fs.orderBy('score','desc')),s=>{$('status').textContent='Live';render(s.docs.map(d=>({id:d.id,...d.data()})))},()=>{$('status').textContent='Offline: check Firestore rules'});
+}catch(e){$('status').textContent='Leaderboard not connected yet (config.js)'}
+</script>
+</body>
+</html>
