@@ -50,6 +50,7 @@ li.new{animation:pop 1.6s ease}
     <h1>Night Shift · Class leaderboard</h1>
     <div class="meta"><span><b id="count">0</b> players</span><span>Top score <b id="top">–</b></span><span id="status">Connecting…</span></div>
     <ol id="list"></ol>
+    <pre id="diag" style="display:none;white-space:pre-wrap;font-size:13px;color:#ffb4a2;background:#1a1028;border-radius:12px;padding:12px;margin-top:16px"></pre>
   </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -60,6 +61,9 @@ const gameUrl=new URL('./',location.href).href;
 $('url').textContent=gameUrl.replace(/^https?:\/\//,'');
 try{const q=qrcode(0,'M');q.addData(gameUrl);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:8,margin:0})}catch(e){$('qr').textContent='QR unavailable'}
 let seen=null;
+const diag=[],showDiag=m=>{diag.push(m);const d=$('diag');d.style.display='block';d.textContent='Diagnostics (send a screenshot of this box):\n'+diag.slice(-8).join('\n')};
+for(const k of ['error','warn']){const o=console[k].bind(console);console[k]=(...a)=>{o(...a);try{const t=a.map(x=>typeof x==='string'?x:(x&&x.message)||JSON.stringify(x)).join(' ');if(/firestore|firebase/i.test(t))showDiag(t.slice(0,400))}catch(e){}}}
+window.addEventListener('unhandledrejection',e=>showDiag('Unhandled: '+((e.reason&&(e.reason.code||e.reason.message))||e.reason)));
 function render(rows){
   $('count').textContent=rows.length;$('top').textContent=rows.length?rows[0].score:'–';
   const top=rows.slice(0,15);
@@ -73,8 +77,8 @@ try{
   const B='https://www.gstatic.com/firebasejs/10.12.2';
   const app=await import(B+'/firebase-app.js'),fs=await import(B+'/firebase-firestore.js');
   const col=fs.collection(fs.getFirestore(app.initializeApp(firebaseConfig),firebaseConfig.databaseId||'(default)'),'scores');
-  const slow=setTimeout(()=>{$('status').textContent='Still connecting: check the database name in config.js'},10000);
-  fs.onSnapshot(fs.query(col,fs.orderBy('score','desc')),{includeMetadataChanges:true},s=>{const live=!(s.metadata&&s.metadata.fromCache);if(live)clearTimeout(slow);$('status').textContent=live?'Live':'Waiting for the database…';render(s.docs.map(d=>({id:d.id,...d.data()})))},e=>{clearTimeout(slow);$('status').textContent='Offline: '+(e&&e.code||'check Firestore rules')});
+  const slow=setTimeout(()=>{$('status').textContent='Still connecting: check the database name in config.js';showDiag('No answer from database "'+(firebaseConfig.databaseId||'(default)')+'" in project '+firebaseConfig.projectId+' after 10 s.')},10000);
+  fs.onSnapshot(fs.query(col,fs.orderBy('score','desc')),{includeMetadataChanges:true},s=>{const live=!(s.metadata&&s.metadata.fromCache);if(live)clearTimeout(slow);$('status').textContent=live?'Live':'Waiting for the database…';render(s.docs.map(d=>({id:d.id,...d.data()})))},e=>{clearTimeout(slow);$('status').textContent='Offline: '+(e&&e.code||'check Firestore rules');showDiag('Listener error: '+(e&&(e.code+' '+e.message)))});
 }catch(e){$('status').textContent='Leaderboard not connected yet (config.js)'}
 </script>
 </body>
