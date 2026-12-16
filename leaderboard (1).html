@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift · Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#0D0B26;--navy:#2B2862;--cream:#FDE8AD;--lav:#E3B0F2;--ok:#2FBF71;--bad:#E2605A;--rc:#E8873A}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:linear-gradient(180deg,var(--deep),var(--navy)) fixed;color:#fff;font-family:Poppins,system-ui,sans-serif}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;padding:26px 36px 40px;max-width:1700px;margin:0 auto}
+h1,.t{font-family:'Archivo Black',sans-serif;letter-spacing:.5px;margin:0}
+h1{font-size:46px;line-height:1}h1 b{color:var(--cream);font-weight:400}
+.sub{color:var(--lav);font-size:14px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600}
+.bar{display:flex;align-items:center;gap:24px;margin-bottom:22px}
+.bar .r{margin-left:auto;display:flex;gap:12px;align-items:center}
+.btn{border:0;border-radius:14px;padding:14px 26px;font:700 18px Poppins;background:var(--cream);color:var(--deep);cursor:pointer}
+.btn.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.35);font-size:15px;padding:10px 18px}
+.btn:disabled{opacity:.4;cursor:default}
+.box{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:20px}
+input{font:600 22px Poppins;padding:12px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:#fff;width:180px;text-transform:uppercase}
+/* lobby */
+.lobby{display:grid;grid-template-columns:330px 1fr;gap:24px;align-items:start}
+.qr{background:#fff;border-radius:16px;padding:12px;display:block;width:100%}
+.code{font:400 64px 'Archivo Black';color:var(--cream);letter-spacing:8px;text-align:center;line-height:1;margin-top:14px}
+.url{text-align:center;font-size:14px;color:var(--lav);word-break:break-all;margin-top:6px}
+.powers{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:16px}
+.pw{border-radius:16px;overflow:hidden;background:rgba(0,0,0,.25);text-align:center}
+.pw img{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:top;display:block}
+.pw .n{font:700 14px Poppins;margin:8px 6px 0}.pw .p{font:400 16px 'Archivo Black';color:var(--cream);margin:4px 6px 2px}.pw .d{font-size:12.5px;color:rgba(255,255,255,.8);margin:0 8px 10px;line-height:1.3}
+.pw .c{font-size:12px;color:var(--lav);margin-bottom:10px}
+.ppl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:30px;padding:5px 14px 5px 5px;font-weight:600;font-size:16px;animation:pop .35s ease}
+.chip img{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* round header */
+.rhead{border-radius:20px;padding:16px 22px;background:var(--rc);display:flex;align-items:center;gap:22px;margin-bottom:18px}
+.rhead .t{font-size:34px}.rhead .clock{margin-left:auto;font:400 44px 'Archivo Black'}
+.rhead .done{font:700 18px Poppins;background:rgba(0,0,0,.22);padding:8px 16px;border-radius:30px}
+.tbar{height:10px;background:rgba(255,255,255,.15);border-radius:10px;overflow:hidden;margin:-8px 0 18px}.tbar i{display:block;height:100%;background:var(--cream);transition:width 1s linear}
+/* leaderboard rows */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px 18px}
+.row{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.07);border-radius:16px;padding:8px 14px 8px 8px;border:1px solid rgba(255,255,255,.08)}
+.row.top1{border-color:var(--cream);background:rgba(253,232,173,.12)}
+.rk{font:400 20px 'Archivo Black';width:36px;text-align:center;color:var(--lav)}
+.row img{width:50px;height:50px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid rgba(255,255,255,.4)}
+.who{flex:1;min-width:0}.who .n{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who .c{font-size:12px;color:var(--lav)}
+.scale{height:8px;background:rgba(255,255,255,.12);border-radius:8px;margin-top:6px;position:relative;overflow:hidden}
+.scale i{position:absolute;left:0;top:0;bottom:0;border-radius:8px;transition:width .9s ease}
+.sc{font:400 26px 'Archivo Black';color:var(--cream);min-width:44px;text-align:right}
+.dl{font:700 14px Poppins;border-radius:20px;padding:3px 9px;min-width:42px;text-align:center}
+.dl.up{background:var(--ok)}.dl.dn{background:var(--bad)}.dl.z{background:rgba(255,255,255,.15)}
+.st{font-size:20px;width:26px;text-align:center}
+/* podium */
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:26px;margin:10px 0 30px}
+.pod{text-align:center;width:230px}
+.pod img{width:150px;height:150px;border-radius:50%;object-fit:cover;object-position:top;border:5px solid var(--cream)}
+.pod .n{font:400 24px 'Archivo Black';margin-top:8px}.pod .s{color:var(--cream);font:400 34px 'Archivo Black'}
+.pod .blk{border-radius:16px 16px 0 0;margin-top:10px;font:400 50px 'Archivo Black';display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.muted{color:rgba(255,255,255,.7)}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<svg id="sky"></svg>
+<main id="app"><p class="center muted" style="margin-top:40vh">Loading…</p></main>
+<script type="module">
+import { ROUNDS, CHARS, ROUND_SECS, START, esc, connect } from './game.js';
+
+const $app = document.getElementById('app');
+let code = (new URLSearchParams(location.search).get('g') || '').toUpperCase();
+let fs, db, game = null, players = [], tick = null, ending = false;
+
+(function () {
+  const s = document.getElementById('sky'); let h = '';
+  for (let i = 0; i < 140; i++) {
+    const x = Math.random() * 100, y = Math.random() * 100, r = Math.random() * 1.5 + .3;
+    h += `<circle cx="${x}%" cy="${y}%" r="${r}" fill="${Math.random() < .2 ? '#FDE8AD' : '#fff'}" opacity="${(Math.random() * .6 + .2).toFixed(2)}"/>`;
+  }
+  s.setAttribute('width', '100%'); s.setAttribute('height', '100%'); s.innerHTML = h;
+})();
+
+const joinUrl = () => new URL('index.html?g=' + code, location.href).href;
+const gref = () => fs.doc(db, 'games', code);
+const title = `<div><h1>NIGHT <b>SHIFT</b></h1><div class="sub" style="margin-top:6px">PSY 350 · Brain rhythms &amp; sleep</div></div>`;
+
+function setup(err) {
+  $app.innerHTML = `<div class="bar">${title}</div>
+  <div class="box" style="max-width:640px">
+    <p style="margin-top:0">Open this page on the classroom screen. Students join on their phones.</p>
+    <button class="btn" id="new">Start a new game</button>
+    <p class="muted" style="margin:22px 0 8px">…or reopen a game:</p>
+    <input id="c" maxlength="4" placeholder="CODE"> <button class="btn ghost" id="open">Open</button>
+    ${err ? `<p style="color:#ffb3ad">${err}</p>` : ''}</div>`;
+  document.getElementById('new').onclick = async () => {
+    const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; let c = '';
+    for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)];
+    try { await fs.setDoc(fs.doc(db, 'games', c), { phase: 'lobby', round: -1, created: fs.serverTimestamp() }); }
+    catch (e) { console.error(e); return setup('Could not create the game. Check the Firestore rules.'); }
+    location.search = '?g=' + c;
+  };
+  document.getElementById('open').onclick = () => { const v = document.getElementById('c').value.toUpperCase().trim(); if (v) location.search = '?g=' + v; };
+}
+
+// ---------- views ----------
+function lobby() {
+  const ppl = [...players].sort((a, b) => (a.joined?.toMillis?.() || 0) - (b.joined?.toMillis?.() || 0));
+  const count = CHARS.map((_, i) => players.filter(p => p.char === i).length);
+  $app.innerHTML = `<div class="bar">${title}<div class="r"><span class="sub">${players.length} sleeper${players.length === 1 ? '' : 's'} in</span>
+    <button class="btn" id="go" ${players.length ? '' : 'disabled'}>Start the night ▶</button></div></div>
+  <div class="lobby">
+    <div class="box"><div class="sub center">Scan to join</div>
+      <img class="qr" style="margin-top:10px" src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=0&data=${encodeURIComponent(joinUrl())}" alt="QR code">
+      <div class="code">${code}</div><div class="url">${esc(joinUrl())}</div></div>
+    <div>
+      <div class="box"><div class="sub">The six sleepers and their powers</div>
+        <div class="powers">${CHARS.map((c, i) => `<div class="pw"><img src="char${i}.jpg" alt=""><div class="n">${c.name}</div>
+          <div class="p">${c.power}</div><div class="d">${c.desc}</div><div class="c">${count[i]} picked</div></div>`).join('')}</div>
+        <p class="muted" style="margin:14px 0 0;font-size:15px">Everyone starts at <b style="color:var(--cream)">30</b> on the 0–60 scale. 5 rounds, 3 questions each.
+        3 correct <b>+6</b> · 2 correct <b>+2</b> · 1 correct <b>−2</b> · 0 correct <b>−6</b>. Each power can be used once in the game, after seeing a question and before answering it.</p></div>
+      <div class="box" style="margin-top:18px"><div class="sub">Who's here</div>
+        <div class="ppl">${ppl.length ? ppl.map(p => `<div class="chip"><img src="char${p.char}.jpg" alt="">${esc(p.name)}</div>`).join('') : '<span class="muted">Waiting for players to scan the QR code…</span>'}</div></div>
+    </div></div>`;
+  document.getElementById('go').onclick = () => nextRound(0);
+}
+
+function rows(r, mode) {
+  const s = [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  let rank = 0, prev = null;
+  return `<div class="board">${s.map((p, i) => {
+    if (p.score !== prev) { rank = i + 1; prev = p.score; }
+    const c = CHARS[p.char], res = p.rounds && p.rounds[r];
+    let right = '';
+    if (mode === 'round') right = `<div class="st">${res ? '✅' : '⏳'}</div>`;
+    if (mode === 'reveal') {
+      const d = res ? res.d : 0;
+      right = `<div class="dl ${d > 0 ? 'up' : d < 0 ? 'dn' : 'z'}">${d > 0 ? '+' : ''}${d}</div>${res && res.p ? '<div class="st" title="power used">⚡</div>' : '<div class="st"></div>'}`;
+    }
+    return `<div class="row ${rank === 1 && mode !== 'round' ? 'top1' : ''}"><div class="rk">${rank}</div><img src="char${p.char}.jpg" alt="">
+      <div class="who"><div class="n">${esc(p.name)}</div><div class="c">${c.name}${p.power >= 0 ? ' · power used' : ''}</div>
+      <div class="scale"><i style="width:${p.score / 60 * 100}%;background:${c.acc}"></i></div></div>
+      ${right}<div class="sc">${p.score}</div></div>`;
+  }).join('')}</div>`;
+}
+
+function roundHead(r, extra) {
+  const R = ROUNDS[r];
+  document.documentElement.style.setProperty('--rc', R.col);
+  return `<div class="rhead"><div><div class="sub" style="color:#fff;opacity:.85">Round ${r + 1} of 5 · ${R.t}</div><div class="t">${R.name}</div></div>${extra}</div>`;
+}
+
+function roundView() {
+  const r = game.round, done = players.filter(p => p.rounds && p.rounds[r]).length;
+  const left = Math.max(0, Math.ceil((game.roundStart + ROUND_SECS * 1000 - Date.now()) / 1000));
+  $app.innerHTML = `<div class="bar">${title}<div class="r"><button class="btn ghost" id="end">End round now</button></div></div>
+    ${roundHead(r, `<div class="done">${done} / ${players.length} finished</div><div class="clock" id="clk">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div>`)}
+    <div class="tbar"><i id="tb" style="width:${left / ROUND_SECS * 100}%"></i></div>${rows(r, 'round')}`;
+  document.getElementById('end').onclick = () => reveal(r);
+  if (players.length && done === players.length) setTimeout(() => reveal(r), 1500);
+}
+
+function revealView() {
+  const r = game.round, last = r === 4;
+  $app.innerHTML = `<div class="bar">${title}<div class="r"><button class="btn" id="nx">${last ? 'Final results 🌅' : `Next round: ${ROUNDS[r + 1].name} ▶`}</button></div></div>
+    ${roundHead(r, '<div class="clock" style="font-size:28px">Round results</div>')}${rows(r, 'reveal')}`;
+  document.getElementById('nx').onclick = () => last ? fs.updateDoc(gref(), { phase: 'end', round: 4 }) : nextRound(r + 1);
+}
+
+function endView() {
+  document.documentElement.style.setProperty('--rc', '#D9A21E');
+  const s = [...players].sort((a, b) => b.score - a.score);
+  const top = [s[1], s[0], s[2]], h = [150, 210, 110], lab = [2, 1, 3];
+  $app.innerHTML = `<div class="bar">${title}<div class="r"><span class="sub">07:00 · the alarm rings</span></div></div>
+    <div class="center"><div class="t" style="font-size:40px">Good morning! ☀️</div></div>
+    <div class="podium">${top.map((p, i) => p ? `<div class="pod"><img src="char${p.char}.jpg" alt=""><div class="n">${esc(p.name)}</div><div class="s">${p.score}</div>
+      <div class="blk" style="height:${h[i]}px;background:${['#C0C7D6', '#FDE8AD', '#E0A070'][i]};color:var(--deep)">${lab[i]}</div></div>` : '<div class="pod"></div>').join('')}</div>
+    ${rows(4, 'end')}`;
+}
+
+function render() {
+  clearInterval(tick);
+  if (!game) return;
+  if (game.phase === 'lobby') return lobby();
+  if (game.phase === 'end') return endView();
+  if (game.phase === 'reveal') return revealView();
+  roundView();
+  tick = setInterval(() => {
+    const ms = game.roundStart + ROUND_SECS * 1000 - Date.now(), left = Math.max(0, Math.ceil(ms / 1000));
+    const c = document.getElementById('clk'), b = document.getElementById('tb');
+    if (c) c.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    if (b) b.style.width = Math.max(0, ms / ROUND_SECS / 10) + '%';
+    if (ms < -4000) { clearInterval(tick); reveal(game.round); }   // short grace so phones can save
+  }, 1000);
+}
+
+async function nextRound(r) {
+  ending = false;
+  await fs.updateDoc(gref(), { phase: 'round', round: r, roundStart: fs.serverTimestamp() });
+}
+async function reveal(r) {
+  if (ending || game.phase !== 'round' || game.round !== r) return;
+  ending = true;
+  await fs.updateDoc(gref(), { phase: 'reveal', round: r });
+}
+
+async function main() {
+  try { ({ fs, db } = await connect()); } catch (e) { $app.innerHTML = '<p class="center" style="color:#ffb3ad">Could not connect. Refresh.</p>'; return; }
+  if (!code) return setup();
+  let first = true;
+  fs.onSnapshot(gref(), s => {
+    if (!s.exists()) { if (first) setup('No game with code ' + code + '.'); return; }
+    first = false;
+    const d = s.data({ serverTimestamps: 'estimate' });
+    game = { ...d, roundStart: d.roundStart ? d.roundStart.toMillis() : Date.now() };
+    render();
+  });
+  fs.onSnapshot(fs.collection(db, 'games', code, 'players'), s => {
+    players = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (game) render();
+  });
+}
+main();
+</script>
+</body>
+</html>
